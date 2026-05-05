@@ -1,13 +1,36 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+import Login from '../components/pages/LoginPage.vue'
+import Register from '../components/pages/RegisterPage.vue'
+import MainLayout from '@/components/templates/MainLayout.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
-      name: 'home',
-      component: HomeView,
+      redirect: '/login',
+    },
+    {
+      path: '/login',
+      name: 'login',
+      component: Login,
+    },
+    {
+      path: '/register',
+      name: 'register',
+      component: Register,
+    },
+
+    // Protected layout
+    {
+      path: '/home',
+      component: MainLayout,
+      meta: { requiresAuth: true },
+      children: [
+        // { path: '', component: DashboardPage }, // Default child route
+        // { path: 'accounts', component: AccountsPage },
+      ],
     },
     {
       path: '/about',
@@ -18,6 +41,17 @@ const router = createRouter({
       component: () => import('../views/AboutView.vue'),
     },
   ],
+})
+
+// Route guard
+router.beforeEach((to) => {
+  const token = localStorage.getItem('auth_token')
+
+  if (to.meta.requiresAuth && !token) {
+    return '/login'
+  } else {
+    return true
+  }
 })
 
 export default router
