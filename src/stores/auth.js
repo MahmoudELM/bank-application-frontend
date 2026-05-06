@@ -29,6 +29,7 @@ export const useAuthStore = defineStore('auth', () => {
     } catch (error) {
       console.error('Failed to fetch user data')
       logout()
+      return null
     }
   }
 
@@ -38,6 +39,8 @@ export const useAuthStore = defineStore('auth', () => {
     setToken(res.token)
 
     const me = await getUser()
+
+    if (!me) return
 
     if (me.role === 'CUSTOMER' && !me.approved) {
       router.push('/welcome')
