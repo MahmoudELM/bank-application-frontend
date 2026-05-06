@@ -1,5 +1,8 @@
 import axios from 'axios'
 import config from '../config.js'
+import { useAuthStore } from '@/stores/auth.js'
+
+const authStore = useAuthStore()
 
 const apiClient = axios.create({
   baseURL: config.apiDomain,
@@ -11,9 +14,8 @@ const apiClient = axios.create({
 // Request interceptor to add token to all requests
 apiClient.interceptors.request.use(
   (config) => {
-    const authToken = localStorage.getItem('auth_token')
-    if (authToken) {
-      config.headers.Authorization = `Bearer ${authToken}`
+    if (authStore.token) {
+      config.headers.Authorization = `Bearer ${authStore.token}`
     }
 
     return config
@@ -26,9 +28,7 @@ apiClient.interceptors.response.use(
   (error) => {
     // If token expired or unauthorized
     if (error.response?.status === 401) {
-      localStorage.removeItem('auth_token')
-      //   window.location.href = '/login' // Redirect to login page
-      //   router.push('/login')
+      authStore.logout()
     }
 
     return Promise.reject(error)

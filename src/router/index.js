@@ -1,8 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
 import Login from '../components/pages/LoginPage.vue'
 import Register from '../components/pages/RegisterPage.vue'
 import MainLayout from '@/components/templates/MainLayout.vue'
+import { useAuthStore } from '@/stores/auth.js'
+import WelcomePage from '@/components/pages/WelcomePage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -23,6 +24,11 @@ const router = createRouter({
     },
 
     // Protected layout
+    {
+      path: '/welcome',
+      component: WelcomePage,
+      meta: { requiresAuth: true },
+    },
     {
       path: '/home',
       component: MainLayout,
@@ -45,9 +51,9 @@ const router = createRouter({
 
 // Route guard
 router.beforeEach((to) => {
-  const token = localStorage.getItem('auth_token')
+  const authStore = useAuthStore()
 
-  if (to.meta.requiresAuth && !token) {
+  if (to.meta.requiresAuth && !authStore.token) {
     return '/login'
   } else {
     return true

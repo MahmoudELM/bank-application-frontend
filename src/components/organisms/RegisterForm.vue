@@ -52,7 +52,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { register } from '../../services/authService.js'
+import authService from '@/services/authService.js'
 import FormField from '../molecules/FormField.vue'
 import BaseButton from '../atoms/BaseButton.vue'
 import LoadingSpinner from '../atoms/LoadingSpinner.vue'
@@ -87,17 +87,13 @@ function validate() {
     errors.value.email = 'Email is invalid'
   }
 
+  const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/
+
   if (!formData.value.password) {
     errors.value.password = 'Password is required'
-  } else if (formData.value.password.length < 8) {
-    errors.value.password = 'Password must be at least 8 characters'
-  } else if (
-    !/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}/.test(
-      formData.value.password,
-    )
-  ) {
+  } else if (!passwordRegex.test(formData.value.password)) {
     errors.value.password =
-      'Password must contain at least one uppercase letter, one lowercase letter, one number and one special character'
+      'Password must be at least 8 characters and include uppercase, lowercase, number, and special character'
   }
 
   if (!formData.value.bsn) {
@@ -136,7 +132,7 @@ async function submit() {
   error.value = ''
 
   try {
-    await register(formData.value)
+    await authService.register(formData.value)
     router.push('/login')
   } catch (err) {
     const response = err.response?.data
