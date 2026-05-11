@@ -2,7 +2,7 @@
   <aside class="w-64 bg-gray-200 h-full flex flex-col">
     <!-- Nav -->
     <nav class="flex-1 p-4 space-y-2">
-      <NavItem label="Overview" />
+      <NavItem label="Overview" to="/overview" />
       <NavItem label="Accounts" />
       <NavItem label="Transactions" />
       <NavItem label="Cards" />
