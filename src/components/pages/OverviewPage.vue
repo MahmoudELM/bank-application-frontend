@@ -27,7 +27,7 @@
                 <!-- Accounts List -->
                 <div class="space-y-6">
                     <AccountListCard title="Current accounts" :accounts="currentAccounts" :user="user" />
-                    <AccountListCard v-if="savingsAccounts.length > 0" title="Savings accounts"
+                    <AccountListCard v-if="savingsAccounts.length > 0" title="Savings accounts" iconType="savings"
                         :accounts="savingsAccounts" :user="user" />
                 </div>
             </div>
