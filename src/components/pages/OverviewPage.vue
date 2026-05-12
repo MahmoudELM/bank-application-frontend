@@ -53,13 +53,6 @@ const error = ref('');
 const currentAccounts = computed(() => accounts.value.filter(a => a.accountType !== 'SAVINGS'));
 const savingsAccounts = computed(() => accounts.value.filter(a => a.accountType === 'SAVINGS'));
 
-const formattedTotalBalance = computed(() => {
-    return Number(totalBalance.value).toLocaleString('nl-NL', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    });
-});
-
 onMounted(async () => {
     try {
         loading.value = true;
@@ -72,7 +65,6 @@ onMounted(async () => {
 
         user.value = userData;
         accounts.value = accountsData.accounts || [];
-        totalBalance.value = accountsData.totalBalance || 0;
 
     } catch (err) {
         console.error('Error fetching overview data:', err);
