@@ -46,7 +46,6 @@ import AccountListCard from '@/components/organisms/AccountListCard.vue';
 
 const user = ref(null);
 const accounts = ref([]);
-const totalBalance = ref(0);
 const loading = ref(true);
 const error = ref('');
 
