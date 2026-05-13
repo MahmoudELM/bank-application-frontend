@@ -84,7 +84,7 @@ const formatIban = (iban) => {
 };
 
 const formatBalance = (balance) => {
-    return Number(balance).toLocaleString('en-US', {
+    return Number(balance).toLocaleString('nl-NL', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
     });
