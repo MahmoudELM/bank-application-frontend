@@ -1,5 +1,5 @@
 <template>
-  <button :class="classes" @click="emit('click')">
+  <button :class="classes" @click="emit('click', $event)">
     <slot></slot>
   </button>
 </template>

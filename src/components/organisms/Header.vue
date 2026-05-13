@@ -9,7 +9,7 @@
         <div class="w-8 h-8 rounded-full bg-orange-500 text-white flex items-center justify-center">
           U
         </div>
-        <span class="text-sm">{{ user?.firstName }}</span>
+        <span class="text-sm">{{ authStore.user?.firstName }}</span>
       </div>
 
       <BaseButton @click="handleLogout" primary> Log out </BaseButton>
@@ -18,27 +18,17 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { setAuthToken } from '../../services/api.js'
+import { onMounted } from 'vue'
+import { useAuthStore } from '@/stores/auth'
 import BaseButton from '../atoms/BaseButton.vue'
-import { me } from '../../services/authService.js'
 
-const router = useRouter()
-const user = ref(null)
+const authStore = useAuthStore()
 
 const handleLogout = () => {
-  //   localStorage.removeItem('auth_token')
-  setAuthToken(null)
-  router.push('/login')
+  authStore.logout()
 }
 
 onMounted(async () => {
-  try {
-    const res = await me()
-    user.value = res
-  } catch (err) {
-    console.error('Failed to fetch user:', err)
-  }
+  await authStore.getUser()
 })
 </script>

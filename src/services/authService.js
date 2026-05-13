@@ -1,16 +1,22 @@
 import api from '../services/api.js'
 
-export async function login(data) {
+async function login(data) {
   const res = await api.post('/auth/login', data)
   return res.data
 }
 
-export async function register(data) {
+async function register(data) {
   const res = await api.post('/auth/register', data)
   return res.data
 }
 
-export async function me() {
+async function me() {
   const res = await api.get('/auth/me')
   return res.data
+}
+
+export default {
+  login,
+  register,
+  me,
 }

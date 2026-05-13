@@ -10,7 +10,8 @@
 
       <!-- Main content -->
       <main class="flex-1 p-4 md:p-6 overflow-auto">
-        <slot />
+        <RouterView />
+        <!-- <slot /> -->
       </main>
     </div>
   </div>
@@ -19,4 +20,5 @@
 <script setup>
 import Header from '../organisms/Header.vue'
 import Sidebar from '../organisms/Sidebar.vue'
+import { RouterView } from 'vue-router'
 </script>

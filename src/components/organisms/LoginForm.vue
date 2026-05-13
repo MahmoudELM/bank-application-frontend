@@ -2,7 +2,7 @@
   <p v-if="error" class="text-red-500 mt-2">
     {{ error }}
   </p>
-  <form @submit.prevent="submit" class="p-6 sm:border sm:rounded-xl">
+  <form @submit.prevent="handleLogin" class="p-6 sm:border sm:rounded-xl">
     <h2 class="text-2xl font-bold mb-5 text-orange-500">Log in to My INHO</h2>
 
     <FormField id="email" label="Email" v-model="email" type="email" :error="errors.email" />
@@ -32,13 +32,13 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { login } from '../../services/authService.js'
-import { setAuthToken } from '../../services/api.js'
+import { useAuthStore } from '@/stores/auth.js'
 import FormField from '../molecules/FormField.vue'
 import BaseButton from '../atoms/BaseButton.vue'
 import LoadingSpinner from '../atoms/LoadingSpinner.vue'
 
 const router = useRouter()
+const authStore = useAuthStore()
 const email = ref('')
 const password = ref('')
 const loading = ref(false)
@@ -63,21 +63,17 @@ function validate() {
   return !errors.value.email && !errors.value.password
 }
 
-async function submit() {
+async function handleLogin() {
   if (!validate()) return
 
   loading.value = true
   error.value = ''
 
   try {
-    const res = await login({
+    await authStore.login({
       email: email.value,
       password: password.value,
     })
-
-    setAuthToken(res.token)
-
-    router.push('/home')
   } catch (err) {
     error.value = err.response?.data?.message || err.message || 'Login failed'
   } finally {

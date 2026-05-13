@@ -11,9 +11,9 @@ const apiClient = axios.create({
 // Request interceptor to add token to all requests
 apiClient.interceptors.request.use(
   (config) => {
-    const authToken = localStorage.getItem('auth_token')
-    if (authToken) {
-      config.headers.Authorization = `Bearer ${authToken}`
+    const token = localStorage.getItem('auth_token')
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
     }
 
     return config
@@ -27,8 +27,7 @@ apiClient.interceptors.response.use(
     // If token expired or unauthorized
     if (error.response?.status === 401) {
       localStorage.removeItem('auth_token')
-      //   window.location.href = '/login' // Redirect to login page
-      //   router.push('/login')
+      window.location.href = '/login'
     }
 
     return Promise.reject(error)
