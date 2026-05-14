@@ -37,13 +37,14 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue';
-import { me } from '@/services/authService';
+import { useAuthStore } from '@/stores/auth';
 import { accountService } from '@/services/accountService';
 
 import MainLayout from '@/components/templates/MainLayout.vue';
 import LoadingSpinner from '@/components/atoms/LoadingSpinner.vue';
 import AccountListCard from '@/components/organisms/AccountListCard.vue';
 
+const authStore = useAuthStore();
 const user = ref(null);
 const accounts = ref([]);
 const loading = ref(true);
@@ -56,13 +57,13 @@ onMounted(async () => {
     try {
         loading.value = true;
 
-        // Fetch both user and accounts data in parallel
-        const [userData, accountsData] = await Promise.all([
-            me(),
-            accountService.getMyDetails()
-        ]);
+        if (!authStore.user) {
+            await authStore.getUser();
+        }
 
-        user.value = userData;
+        const accountsData = await accountService.getMyDetails();
+
+        user.value = authStore.user;
         accounts.value = accountsData.accounts || [];
 
     } catch (err) {
