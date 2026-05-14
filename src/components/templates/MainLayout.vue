@@ -11,7 +11,7 @@
       <!-- Main content -->
       <main class="flex-1 p-4 md:p-6 overflow-auto">
         <RouterView />
-        <!-- <slot /> -->
+        <slot />
       </main>
     </div>
   </div>

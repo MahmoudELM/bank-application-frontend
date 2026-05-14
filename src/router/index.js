@@ -39,6 +39,12 @@ const router = createRouter({
       ],
     },
     {
+      path: '/overview',
+      name: 'overview',
+      meta: { requiresAuth: true },
+      component: () => import('@/components/pages/OverviewPage.vue'),
+    },
+    {
       path: '/about',
       name: 'about',
       // route level code-splitting
