@@ -33,7 +33,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function login(credentials) {
+  async function login(credentials, redirectOnSuccess = null) {
     const res = await authService.login(credentials)
 
     setToken(res.token)
@@ -42,7 +42,9 @@ export const useAuthStore = defineStore('auth', () => {
 
     if (!me) return
 
-    if (me.role === 'CUSTOMER' && !me.approved) {
+    if (redirectOnSuccess) {
+      router.push(redirectOnSuccess)
+    } else if (me.role === 'CUSTOMER' && !me.approved) {
       router.push('/welcome')
     } else {
       router.push('/home')

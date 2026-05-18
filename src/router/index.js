@@ -5,6 +5,9 @@ import MainLayout from '@/components/templates/MainLayout.vue'
 import { useAuthStore } from '@/stores/auth.js'
 import WelcomePage from '@/components/pages/WelcomePage.vue'
 
+import AtmLoginPage from '../components/pages/AtmLoginPage.vue'
+import AtmDashboardPage from '../components/pages/AtmDashboardPage.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -22,8 +25,19 @@ const router = createRouter({
       name: 'register',
       component: Register,
     },
+    {
+      path: '/atm-login',
+      name: 'atm-login',
+      component: AtmLoginPage,
+    },
 
     // Protected layout
+    {
+      path: '/atm',
+      name: 'atm',
+      component: AtmDashboardPage,
+      meta: { requiresAuth: true },
+    },
     {
       path: '/welcome',
       component: WelcomePage,
