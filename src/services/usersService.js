@@ -6,8 +6,8 @@ export const usersService = {
     return res.data
   },
 
-  async approveUser(id) {
-    const res = await apiClient.post(`/users/${id}`)
+  async approveUser(id, payload) {
+    const res = await apiClient.post(`/users/${id}`, payload)
     return res.data
   },
 }
