@@ -29,4 +29,8 @@ const changeTab = (tab) => {
   activeTab.value = tab
   fetchUsers(tab)
 }
+
+// onMounted(() => {
+//   fetchUsers(activeTab.value)
+// })
 </script>

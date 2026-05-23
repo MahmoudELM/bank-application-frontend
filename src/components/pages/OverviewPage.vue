@@ -49,7 +49,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useAccounts } from '@/composables/useAccounts'
 import LoadingSpinner from '@/components/atoms/LoadingSpinner.vue'
 import AccountListCard from '@/components/organisms/AccountListCard.vue'
-import { BadgeEuro } from 'lucide-vue-next'
+import { BadgeEuro } from '@lucide/vue'
 import ActionIconButton from '@/components/atoms/ActionIconButton.vue'
 
 const authStore = useAuthStore()

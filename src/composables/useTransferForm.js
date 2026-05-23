@@ -61,7 +61,7 @@ export function useTransferForm() {
       const response = err.response?.data
       if (response && typeof response === 'object' && !response.message) {
         errors.value = { ...response }
-        return
+        return false
       } else {
         error.value = response?.message || err.message || 'Transfer failed'
       }

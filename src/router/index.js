@@ -31,11 +31,6 @@ const router = createRouter({
       name: 'register',
       component: Register,
     },
-    {
-      path: '/notFound',
-      name: 'NotFound',
-      component: NotFound,
-    },
 
     // Protected layout
     {

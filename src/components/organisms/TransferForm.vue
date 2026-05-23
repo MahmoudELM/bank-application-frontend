@@ -68,7 +68,7 @@
       <FormField
         id="amount"
         label="Amount"
-        v-model="form.amount"
+        v-model.number="form.amount"
         type="number"
         :error="errors.amount"
       />

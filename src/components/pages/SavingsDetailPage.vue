@@ -20,7 +20,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useAccounts } from '@/composables/useAccounts'
 import AccountCardMini from '@/components/molecules/AccountCardMini.vue'
-import { ArrowDownToLine, ArrowUpFromLine } from 'lucide-vue-next'
+import { ArrowDownToLine, ArrowUpFromLine } from '@lucide/vue'
 import ActionIconButton from '@/components/atoms/ActionIconButton.vue'
 
 const route = useRoute()
