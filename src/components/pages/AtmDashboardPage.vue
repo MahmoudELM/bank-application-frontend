@@ -45,122 +45,18 @@
                 <div v-else class="flex-1 flex flex-col p-6 overflow-y-auto">
 
                     <!-- STEP 1: Select Account -->
-                    <div v-if="step === 1" class="h-full flex flex-col">
-                        <h2 class="text-xl font-black text-gray-800 mb-6 uppercase tracking-wide text-center">Select
-                            Account</h2>
-                        <div class="grid grid-cols-1 gap-4 overflow-y-auto pr-2">
-                            <button v-for="account in accounts" :key="account.id" @click="selectAccount(account)"
-                                class="text-left px-5 py-6 rounded-xl border-4 transition-all duration-150 flex justify-between items-center border-gray-300 bg-white hover:border-orange-300 hover:shadow-lg active:scale-95">
-                                <div>
-                                    <div class="text-xl font-bold text-gray-800">{{ account.iban }}</div>
-                                    <div class="text-sm font-semibold text-gray-500 uppercase">{{ account.accountType }}
-                                    </div>
-                                </div>
-                                <div class="text-2xl font-black text-gray-800">
-                                    €{{ formatBalance(account.balance) }}
-                                </div>
-                            </button>
-                        </div>
-                    </div>
+                    <AtmAccountSelection v-if="step === 1" :accounts="accounts" @selectAccount="selectAccount" />
 
                     <!-- STEP 2: Choose Action -->
-                    <div v-if="step === 2" class="h-full flex flex-col justify-center">
-                        <h2 class="text-2xl font-black text-gray-800 mb-8 uppercase tracking-wide text-center">Select
-                            Transaction</h2>
-                        <div class="flex flex-col gap-6">
-                            <button @click="selectAction('WITHDRAW')"
-                                class="w-full bg-blue-600 hover:bg-blue-700 text-white text-3xl font-black rounded-xl shadow-lg active:scale-95 transition py-8 tracking-widest">
-                                CASH WITHDRAWAL
-                            </button>
-                            <button @click="selectAction('DEPOSIT')"
-                                class="w-full bg-green-600 hover:bg-green-700 text-white text-3xl font-black rounded-xl shadow-lg active:scale-95 transition py-8 tracking-widest">
-                                CASH DEPOSIT
-                            </button>
-                        </div>
-                    </div>
+                    <AtmActionSelection v-if="step === 2" @selectAction="selectAction" />
 
                     <!-- STEP 3: Enter Amount -->
-                    <div v-if="step === 3" class="h-full flex flex-col">
-                        <h2 class="text-xl font-black text-gray-800 mb-4 uppercase tracking-wide text-center">
-                            Enter Amount to {{ actionType }}
-                        </h2>
-
-                        <div v-if="actionError"
-                            class="bg-red-100 border-2 border-red-400 text-red-700 p-3 rounded-xl mb-4 text-center font-bold shadow-sm">
-                            {{ actionError }}
-                        </div>
-
-                        <!-- Amount Display -->
-                        <div class="mx-auto mb-4 w-full max-w-sm">
-                            <div class="bg-white border-4 border-gray-300 rounded-xl p-4 text-right shadow-inner">
-                                <span class="text-gray-400 font-bold text-xl mr-2">€</span>
-                                <span class="text-4xl font-black font-mono tracking-wider text-gray-800">
-                                    {{ amount || '0.00' }}
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Numpad & Proceed -->
-                        <div class="flex-1 flex gap-4 pb-2">
-                            <!-- Numpad -->
-                            <div class="grid grid-cols-3 gap-2 w-2/3">
-                                <button v-for="n in [1, 2, 3, 4, 5, 6, 7, 8, 9]" :key="n" @click="appendNumber(n)"
-                                    class="bg-gray-200 hover:bg-gray-300 text-2xl font-black rounded-lg shadow active:scale-95 transition">
-                                    {{ n }}
-                                </button>
-                                <button @click="amount = amount.slice(0, -1)"
-                                    class="bg-red-200 hover:bg-red-300 text-red-800 text-xl font-bold rounded-lg shadow active:scale-95 transition">
-                                    DEL
-                                </button>
-                                <button @click="appendNumber(0)"
-                                    class="bg-gray-200 hover:bg-gray-300 text-2xl font-black rounded-lg shadow active:scale-95 transition">
-                                    0
-                                </button>
-                                <button @click="appendNumber('.')"
-                                    class="bg-gray-200 hover:bg-gray-300 text-3xl font-black rounded-lg shadow active:scale-95 transition">
-                                    .
-                                </button>
-                            </div>
-
-                            <!-- Proceed Button -->
-                            <div class="flex w-1/3">
-                                <button @click="processTransaction"
-                                    class="w-full bg-green-500 hover:bg-green-600 disabled:opacity-50 disabled:active:scale-100 text-white text-2xl font-black rounded-xl shadow-lg active:scale-95 transition uppercase tracking-widest flex items-center justify-center"
-                                    :disabled="isProcessing || !amount || amount === '0'">
-                                    <span v-if="isProcessing">...</span>
-                                    <span v-else>PROCEED</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+                    <AtmAmountInput v-if="step === 3" :actionType="actionType" :actionError="actionError"
+                        :isProcessing="isProcessing" v-model="amount" @proceed="processTransaction" />
 
                     <!-- STEP 4: Confirmation -->
-                    <div v-if="step === 4" class="h-full flex flex-col justify-center items-center">
-
-                        <div v-if="actionSuccess"
-                            class="bg-green-100 border-4 border-green-500 text-green-800 p-8 rounded-2xl mb-8 text-center shadow-md w-full">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 mx-auto text-green-600 mb-4"
-                                fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <h2 class="text-3xl font-black uppercase mb-2">Success</h2>
-                            <p class="text-xl font-bold">{{ actionSuccess }}</p>
-                            <p class="mt-4 text-gray-600 font-semibold">New Balance: €{{
-                                formatBalance(selectedAccount.balance) }}</p>
-                        </div>
-
-                        <div class="flex flex-col gap-4 w-full px-8">
-                            <button @click="resetTransaction"
-                                class="w-full bg-blue-600 hover:bg-blue-700 text-white text-2xl font-black rounded-xl shadow-lg active:scale-95 transition py-4">
-                                ANOTHER TRANSACTION
-                            </button>
-                            <button @click="logout"
-                                class="w-full bg-gray-600 hover:bg-gray-700 text-white text-xl font-bold rounded-xl shadow-lg active:scale-95 transition py-4">
-                                FINISH & EXIT
-                            </button>
-                        </div>
-                    </div>
+                    <AtmConfirmation v-if="step === 4" :actionSuccess="actionSuccess"
+                        :accountBalance="selectedAccount?.balance" @reset="resetTransaction" @exit="logout" />
 
                 </div>
             </div>
@@ -173,6 +69,12 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { accountService } from '@/services/accountService'
+import { transactionService } from '@/services/transactionService'
+
+import AtmAccountSelection from '@/components/organisms/AtmAccountSelection.vue'
+import AtmActionSelection from '@/components/organisms/AtmActionSelection.vue'
+import AtmAmountInput from '@/components/organisms/AtmAmountInput.vue'
+import AtmConfirmation from '@/components/organisms/AtmConfirmation.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -189,25 +91,6 @@ const isProcessing = ref(false)
 const error = ref('')
 const actionError = ref('')
 const actionSuccess = ref('')
-
-function formatBalance(bal) {
-    if (bal === undefined || bal === null) return '0.00'
-    return Number(bal).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-}
-
-function appendNumber(num) {
-    if (num === '.' && amount.value.includes('.')) return;
-    // Limit decimal places
-    if (amount.value.includes('.')) {
-        const decimals = amount.value.split('.')[1];
-        if (decimals && decimals.length >= 2) return;
-    }
-    if (amount.value === '0' && num !== '.') {
-        amount.value = String(num);
-    } else {
-        amount.value += String(num);
-    }
-}
 
 async function fetchAccounts() {
     try {
@@ -254,10 +137,10 @@ async function processTransaction() {
         const numAmount = Number(amount.value)
 
         if (actionType.value === 'DEPOSIT') {
-            await accountService.deposit(selectedAccount.value.id, numAmount)
+            await transactionService.deposit(selectedAccount.value.id, numAmount)
             actionSuccess.value = `Deposited €${amount.value}`
         } else {
-            await accountService.withdraw(selectedAccount.value.id, numAmount)
+            await transactionService.withdraw(selectedAccount.value.id, numAmount)
             actionSuccess.value = `Withdrew €${amount.value}`
         }
 
