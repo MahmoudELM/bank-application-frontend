@@ -6,6 +6,7 @@ import authService from '@/services/authService.js'
 export const useAuthStore = defineStore('auth', () => {
   const token = ref(localStorage.getItem('auth_token'))
   const user = ref(null)
+  const initialized = ref(false)
 
   function setToken(newToken) {
     token.value = newToken
@@ -21,10 +22,15 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = newUser
   }
 
-  async function getUser() {
+  async function getUser(force = false) {
+    if (!force && user.value) {
+      return user.value
+    }
+
     try {
       const userData = await authService.me()
       setUser(userData)
+      initialized.value = true
       return userData
     } catch (error) {
       console.error('Failed to fetch user data')
@@ -42,20 +48,23 @@ export const useAuthStore = defineStore('auth', () => {
 
     if (!me) return
 
-    if (me.role === 'CUSTOMER' && !me.approved) {
-      router.push('/welcome')
+    if (me.role === 'ROLE_EMPLOYEE') {
+      router.replace({ name: 'Users' })
+    } else if (me.role === 'ROLE_CUSTOMER' && !me.approved) {
+      router.replace({ name: 'Welcome' })
     } else {
-      router.push('/home')
+      router.replace({ name: 'Overview' })
     }
   }
 
   function logout() {
     setToken(null)
     setUser(null)
+    initialized.value = false
 
     // prevent redirect loop
     if (router.currentRoute.value.path !== '/login') {
-      router.push('/login')
+      router.replace('/login')
     }
   }
 
@@ -67,5 +76,6 @@ export const useAuthStore = defineStore('auth', () => {
     getUser,
     login,
     logout,
+    initialized,
   }
 })

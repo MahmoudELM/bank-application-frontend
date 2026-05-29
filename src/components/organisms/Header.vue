@@ -18,7 +18,6 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import BaseButton from '../atoms/BaseButton.vue'
 
@@ -27,8 +26,4 @@ const authStore = useAuthStore()
 const handleLogout = () => {
   authStore.logout()
 }
-
-onMounted(async () => {
-  await authStore.getUser()
-})
 </script>
