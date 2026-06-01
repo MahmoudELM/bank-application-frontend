@@ -36,14 +36,14 @@ const router = createRouter({
     },
     {
       path: '/atm-login',
-      name: 'atm-login',
+      name: 'Atm-login',
       component: AtmLoginPage,
     },
 
     // Protected layout
     {
       path: '/atm',
-      name: 'atm',
+      name: 'Atm',
       component: AtmDashboardPage,
       meta: { requiresAuth: true },
     },
