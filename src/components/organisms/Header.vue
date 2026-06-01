@@ -12,18 +12,34 @@
         <span class="text-sm">{{ authStore.user?.firstName }}</span>
       </div>
 
-      <BaseButton @click="handleLogout" primary> Log out </BaseButton>
+      <div class="flex gap-2">
+        <BaseButton @click="goToAtm" class="text-gray-700 bg-gray-100 hover:bg-gray-200">
+          ATM Mode
+        </BaseButton>
+        <BaseButton @click="handleLogout" primary> Log out </BaseButton>
+      </div>
     </div>
   </header>
 </template>
 
 <script setup>
+import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import BaseButton from '../atoms/BaseButton.vue'
 
 const authStore = useAuthStore()
+const router = useRouter()
 
 const handleLogout = () => {
   authStore.logout()
 }
+
+const goToAtm = () => {
+  router.push('/atm-login')
+}
+
+onMounted(async () => {
+  await authStore.getUser()
+})
 </script>

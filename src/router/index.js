@@ -14,6 +14,9 @@ import EmployeeTransferPage from '@/components/pages/EmployeeTransferPage.vue'
 import Users from '@/components/pages/UsersPage.vue'
 import NotFound from '@/components/pages/NotFoundPage.vue'
 
+import AtmLoginPage from '../components/pages/AtmLoginPage.vue'
+import AtmDashboardPage from '../components/pages/AtmDashboardPage.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -31,8 +34,19 @@ const router = createRouter({
       name: 'register',
       component: Register,
     },
+    {
+      path: '/atm-login',
+      name: 'Atm-login',
+      component: AtmLoginPage,
+    },
 
     // Protected layout
+    {
+      path: '/atm',
+      name: 'Atm',
+      component: AtmDashboardPage,
+      meta: { requiresAuth: true },
+    },
     {
       path: '/welcome',
       name: 'Welcome',
