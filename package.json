@@ -10,7 +10,9 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@lucide/vue": "^1.16.0",
     "@tailwindcss/vite": "^4.2.2",
+    "@tanstack/vue-query": "^5.100.11",
     "axios": "^1.15.2",
     "pinia": "^3.0.4",
     "tailwindcss": "^4.2.2",

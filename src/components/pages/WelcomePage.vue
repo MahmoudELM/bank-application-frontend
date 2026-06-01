@@ -18,10 +18,10 @@ let interval = ref(null)
 
 onMounted(async () => {
   interval.value = setInterval(async () => {
-    await authStore.getUser()
+    await authStore.getUser(true) // force refresh user data
 
     if (authStore.user?.approved) {
-      router.push('/home')
+      router.replace({ name: 'Overview' })
       clearInterval(interval.value)
       interval.value = null
     }

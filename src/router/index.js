@@ -4,6 +4,15 @@ import Register from '../components/pages/RegisterPage.vue'
 import MainLayout from '@/components/templates/MainLayout.vue'
 import { useAuthStore } from '@/stores/auth.js'
 import WelcomePage from '@/components/pages/WelcomePage.vue'
+import Overview from '@/components/pages/OverviewPage.vue'
+import TransferPage from '@/components/pages/TransferPage.vue'
+import CheckingDetailPage from '@/components/pages/CheckingDetailPage.vue'
+import SavingsDetailPage from '@/components/pages/SavingsDetailPage.vue'
+import DepositPage from '@/components/pages/DepositPage.vue'
+import WithdrawPage from '@/components/pages/WithdrawPage.vue'
+import EmployeeTransferPage from '@/components/pages/EmployeeTransferPage.vue'
+import Users from '@/components/pages/UsersPage.vue'
+import NotFound from '@/components/pages/NotFoundPage.vue'
 
 import AtmLoginPage from '../components/pages/AtmLoginPage.vue'
 import AtmDashboardPage from '../components/pages/AtmDashboardPage.vue'
@@ -40,6 +49,7 @@ const router = createRouter({
     },
     {
       path: '/welcome',
+      name: 'Welcome',
       component: WelcomePage,
       meta: { requiresAuth: true },
     },
@@ -48,36 +58,102 @@ const router = createRouter({
       component: MainLayout,
       meta: { requiresAuth: true },
       children: [
-        // { path: '', component: DashboardPage }, // Default child route
-        // { path: 'accounts', component: AccountsPage },
+        {
+          path: '',
+          redirect: 'overview', // default child route for customers
+        },
+        {
+          path: 'overview',
+          name: 'Overview',
+          component: Overview,
+          meta: { roles: ['ROLE_CUSTOMER'] },
+        },
+        {
+          path: 'users',
+          name: 'Users',
+          component: Users,
+          meta: { roles: ['ROLE_EMPLOYEE'] },
+        },
+        // {
+        //   path: 'accounts',
+        //   name: 'Accounts',
+        //   component: Accounts,
+        // },
+        // {
+        //   path: 'transactions',
+        //   name: 'Transactions',
+        //   component: Transactions,
+        // },
+        // {
+        //   path: 'transfer',
+        //   name: 'Transfer Amount',
+        //   component: Transfer,
+        // },
+        {
+          path: '/checking/:id',
+          name: 'CheckingDetail',
+          component: CheckingDetailPage,
+          meta: { roles: ['ROLE_CUSTOMER'] },
+        },
+        {
+          path: '/savings/:id',
+          name: 'SavingsDetail',
+          component: SavingsDetailPage,
+          meta: { roles: ['ROLE_CUSTOMER'] },
+        },
       ],
     },
     {
-      path: '/overview',
-      name: 'overview',
+      path: '/transfer/:fromAccountId?',
+      name: 'Transfer',
+      component: TransferPage,
       meta: { requiresAuth: true },
-      component: () => import('@/components/pages/OverviewPage.vue'),
     },
     {
-      path: '/about',
-      name: 'about',
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: () => import('../views/AboutView.vue'),
+      path: '/deposit/:id',
+      name: 'Deposit',
+      component: DepositPage,
+      meta: { requiresAuth: true, roles: ['ROLE_CUSTOMER'] },
+    },
+    {
+      path: '/withdraw/:id',
+      name: 'Withdraw',
+      component: WithdrawPage,
+      meta: { requiresAuth: true, roles: ['ROLE_CUSTOMER'] },
+    },
+    {
+      path: '/employee-transfer',
+      name: 'EmployeeTransfer',
+      component: EmployeeTransferPage,
+      meta: { requiresAuth: true, roles: ['ROLE_EMPLOYEE'] },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'NotFound',
+      component: NotFound,
     },
   ],
 })
 
 // Route guard
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const authStore = useAuthStore()
+
+  if (authStore.token && !authStore.user) {
+    await authStore.getUser()
+  }
 
   if (to.meta.requiresAuth && !authStore.token) {
     return '/login'
-  } else {
-    return true
   }
+
+  const role = authStore.user?.role
+
+  if (to.meta.roles && !to.meta.roles.includes(role)) {
+    return '/notFound'
+  }
+
+  return true
 })
 
 export default router
