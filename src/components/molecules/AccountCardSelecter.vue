@@ -82,7 +82,7 @@
 import { computed, ref, watch } from 'vue'
 import AccountCardMini from './AccountCardMini.vue'
 import BaseButton from '../atoms/BaseButton.vue'
-import { ChevronRight } from 'lucide-vue-next'
+import { ChevronRight } from '@lucide/vue'
 
 const props = defineProps({
   modelValue: {
