@@ -85,10 +85,6 @@ const router = createRouter({
         //   component: Transactions,
         // },
         // {
-        //   path: 'transfer',
-        //   name: 'Transfer Amount',
-        //   component: Transfer,
-        // },
         {
           path: '/checking/:id',
           name: 'CheckingDetail',

@@ -1,10 +1,12 @@
-import apiClient from '@/services/api';
+import apiClient from '@/services/api'
 
 export const transactionService = {
-  deposit(accountId, amount) {
-    return apiClient.post(`/transactions/${accountId}/deposit`, { amount }).then((res) => res.data);
+  async deposit(accountId, amount) {
+    const res = await apiClient.post(`/transactions/${accountId}/deposit`, { amount })
+    return res.data
   },
-  withdraw(accountId, amount) {
-    return apiClient.post(`/transactions/${accountId}/withdraw`, { amount }).then((res) => res.data);
-  }
-};
+  async withdraw(accountId, amount) {
+    const res = await apiClient.post(`/transactions/${accountId}/withdraw`, { amount })
+    return res.data
+  },
+}
