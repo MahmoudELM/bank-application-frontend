@@ -39,7 +39,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  async function login(credentials) {
+  async function login(credentials, redirectOnSuccess = null) {
     const res = await authService.login(credentials)
 
     setToken(res.token)
@@ -48,10 +48,12 @@ export const useAuthStore = defineStore('auth', () => {
 
     if (!me) return
 
-    if (me.role === 'ROLE_EMPLOYEE') {
+    if (me.role === 'ROLE_EMPLOYEE' && !redirectOnSuccess) {
       router.replace({ name: 'Users' })
     } else if (me.role === 'ROLE_CUSTOMER' && !me.approved) {
       router.replace({ name: 'Welcome' })
+    } else if (redirectOnSuccess) {
+      router.replace({ name: 'Atm' })
     } else {
       router.replace({ name: 'Overview' })
     }
