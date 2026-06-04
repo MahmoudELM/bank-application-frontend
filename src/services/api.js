@@ -2,10 +2,8 @@ import axios from 'axios'
 import config from '../config.js'
 import { useAuthStore } from '@/stores/auth'
 
-const authStore = useAuthStore()
-
 const apiClient = axios.create({
-  baseURL: config.apiDomain,
+  baseURL: import.meta.env.VITE_API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -14,6 +12,8 @@ const apiClient = axios.create({
 // Request interceptor to add token to all requests
 apiClient.interceptors.request.use(
   (config) => {
+    const authStore = useAuthStore()
+
     const token = localStorage.getItem('auth_token')
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
