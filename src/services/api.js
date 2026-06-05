@@ -2,8 +2,6 @@ import axios from 'axios'
 import config from '../config.js'
 import { useAuthStore } from '@/stores/auth'
 
-const authStore = useAuthStore()
-
 const apiClient = axios.create({
   baseURL: config.apiDomain,
   headers: {
@@ -30,6 +28,7 @@ apiClient.interceptors.response.use(
     // If token expired or unauthorized
     if (error.response?.status === 401) {
       localStorage.removeItem('auth_token')
+      const authStore = useAuthStore()
       authStore.logout()
       // window.location.href = '/login'
     }
