@@ -13,7 +13,7 @@
         :to="{ name: 'Users' }"
       />
       <NavItem v-if="authStore.user && authStore.user.role === 'ROLE_EMPLOYEE'" label="Accounts" />
-      <NavItem label="Transactions" />
+      <NavItem label="Transactions" to="/home/transactions" />
       <NavItem
         v-if="authStore.user && authStore.user.role === 'ROLE_EMPLOYEE'"
         label="Transfer"

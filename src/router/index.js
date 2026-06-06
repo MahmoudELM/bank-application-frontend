@@ -17,6 +17,8 @@ import NotFound from '@/components/pages/NotFoundPage.vue'
 import AtmLoginPage from '../components/pages/AtmLoginPage.vue'
 import AtmDashboardPage from '../components/pages/AtmDashboardPage.vue'
 
+import TransactionPage from '@/components/pages/TransactionPage.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -79,11 +81,12 @@ const router = createRouter({
         //   name: 'Accounts',
         //   component: Accounts,
         // },
-        // {
-        //   path: 'transactions',
-        //   name: 'Transactions',
-        //   component: Transactions,
-        // },
+        {
+          path: 'transactions',
+          name: 'Transactions',
+          component: TransactionPage,
+          meta: { roles: ['ROLE_CUSTOMER', 'ROLE_EMPLOYEE'] },
+        },
         // {
         {
           path: '/checking/:id',
