@@ -88,10 +88,6 @@ const router = createRouter({
           meta: { roles: ['ROLE_CUSTOMER', 'ROLE_EMPLOYEE'] },
         },
         // {
-        //   path: 'transfer',
-        //   name: 'Transfer Amount',
-        //   component: Transfer,
-        // },
         {
           path: '/checking/:id',
           name: 'CheckingDetail',

@@ -25,6 +25,7 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
+    const authStore = useAuthStore()
     // If token expired or unauthorized
     if (error.response?.status === 401) {
       localStorage.removeItem('auth_token')
