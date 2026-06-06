@@ -8,14 +8,14 @@
     <ActionIconButton label="Transfer" :icon="BadgeEuro" @click="goToTransfer" class="mb-4" />
 
     <!-- Loading State -->
-    <div v-if="loading" class="flex justify-center items-center py-12">
+    <div v-if="isLoading" class="flex justify-center items-center py-12">
       <LoadingSpinner class="w-8 h-8 text-orange-500" />
       <span class="ml-3 text-gray-500">Loading your account details...</span>
     </div>
 
     <!-- Error State -->
-    <div v-else-if="error" class="bg-red-50 text-red-600 p-4 rounded-md border border-red-200">
-      {{ error }}
+    <div v-else-if="isError" class="bg-red-50 text-red-600 p-4 rounded-md border border-red-200">
+      {{ error?.message || 'An error occurred while fetching your accounts.' }}
     </div>
 
     <!-- Content State -->
@@ -55,7 +55,7 @@ import ActionIconButton from '@/components/atoms/ActionIconButton.vue'
 const authStore = useAuthStore()
 const router = useRouter()
 
-const { checkingAccounts, savingsAccounts, isLoading, isError } = useAccounts()
+const { checkingAccounts, savingsAccounts, isLoading, isError, error } = useAccounts()
 
 function goToTransfer() {
   router.push({ name: 'Transfer' })
