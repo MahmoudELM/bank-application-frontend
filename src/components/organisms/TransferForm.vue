@@ -51,7 +51,7 @@
       />
 
       <!-- search by name -->
-      <div v-if="mode === 'customer-transfer'" class="mb-4">
+        <div v-if="mode === 'customer-transfer' || mode === 'employee-transfer'" class="mb-4">
         <label class="block text-sm font-medium text-gray-700 mb-1">Search recipient by name <span class="text-gray-400 font-normal">(optional)</span></label>
         <input
           v-model="searchQuery"
@@ -79,7 +79,7 @@
       </div>
 
       <FormField
-        v-if="mode === 'customer-transfer' || mode === 'employee-transfer'"
+        v-if="mode === 'customer-transfer' || mode === 'employee-transfer'" class="mb-4"
         id="toIban"
         label="To IBAN"
         v-model="form.toIban"
@@ -114,7 +114,9 @@ import FormField from '../molecules/FormField.vue'
 import BaseButton from '../atoms/BaseButton.vue'
 import AccountCardMini from '../molecules/AccountCardMini.vue'
 import AccountCardSelecter from '../molecules/AccountCardSelecter.vue'
+import { useAuthStore } from '@/stores/auth'
 
+const authStore = useAuthStore()
 const props = defineProps({
   user: {
     type: Object,
@@ -231,7 +233,11 @@ watch(
 async function handleSubmit() {
   const success = await submit()
   if (success) {
-    router.push({ name: 'Overview' })
+    if (authStore.user?.role === 'ROLE_EMPLOYEE') {
+      router.push({ name: 'Users' })
+    } else {
+      router.push({ name: 'Overview' })
+    }
   }
 }
 </script>
