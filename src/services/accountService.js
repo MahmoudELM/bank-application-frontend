@@ -7,7 +7,7 @@ export const accountService = {
   },
 
   async transfer(payload) {
-    const res = await apiClient.post('/accounts/transfer', payload)
+    const res = await apiClient.post('/transactions/transfer', payload)
     return res.data
   },
 
