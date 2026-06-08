@@ -51,14 +51,14 @@
       />
 
       <!-- search by name -->
-        <div v-if="mode === 'customer-transfer' || mode === 'employee-transfer'" class="mb-4">
-        <label class="block text-sm font-medium text-gray-700 mb-1">Search recipient by name <span class="text-gray-400 font-normal">(optional)</span></label>
-        <input
-          v-model="searchQuery"
-          @input="onSearchInput"
-          type="text"
+      <div v-if="mode === 'customer-transfer' || mode === 'employee-transfer'" class="mb-4">
+        <FormField
+          v-if="mode === 'customer-transfer' || mode === 'employee-transfer'"
+          id="recipient"
+          label="Search recipient by name (optional)"
           placeholder="e.g. Mahmoud Hashish"
-          class="w-full border rounded px-3 py-2 text-sm"
+          v-model="searchQuery"
+          @update:modelValue="onSearchInput"
         />
         <div v-if="searchLoading" class="text-sm text-gray-400 mt-1">Searching...</div>
         <div v-if="searchError" class="text-sm text-red-500 mt-1">{{ searchError }}</div>
@@ -73,13 +73,16 @@
             <span class="text-gray-400 text-xs">{{ result.iban }}</span>
           </li>
         </ul>
-        <div v-if="searchQuery && !searchLoading && searchResults.length === 0 && searchDone" class="text-sm text-gray-400 mt-1">
-          no results found
+        <div
+          v-if="searchQuery && !searchLoading && searchResults.length === 0 && searchDone"
+          class="text-sm text-gray-400 mt-1"
+        >
+          No results found.
         </div>
       </div>
 
       <FormField
-        v-if="mode === 'customer-transfer' || mode === 'employee-transfer'" class="mb-4"
+        v-if="mode === 'customer-transfer' || mode === 'employee-transfer'"
         id="toIban"
         label="To IBAN"
         v-model="form.toIban"
@@ -141,7 +144,6 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const recipient = ref('')
 
 // search state
 const searchQuery = ref('')
