@@ -58,7 +58,6 @@
           label="Search recipient by name (optional)"
           placeholder="e.g. Mahmoud Hashish"
           v-model="searchQuery"
-          @input="onSearchInput"
         />
         <div v-if="searchLoading" class="text-sm text-gray-400 mt-1">Searching...</div>
         <div v-if="searchError" class="text-sm text-red-500 mt-1">{{ searchError }}</div>
@@ -152,6 +151,10 @@ const searchLoading = ref(false)
 const searchError = ref('')
 const searchDone = ref(false)
 let searchTimeout = null
+
+watch(searchQuery, () => {
+  onSearchInput()
+})
 
 function onSearchInput() {
   searchDone.value = false
