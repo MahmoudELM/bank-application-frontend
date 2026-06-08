@@ -9,8 +9,6 @@
       <div class="flex gap-10 mt-8">
         <ActionIconButton label="Deposit" :icon="ArrowDownToLine" @click="goToDeposit" />
         <ActionIconButton label="Withdrawal" :icon="ArrowUpFromLine" @click="goToWithdraw" />
-        <ActionIconButton label="Transfer" :icon="BadgeEuro" @click="goToTransfer" />
-        
       </div>
     </div>
   </div>
@@ -23,7 +21,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useAccounts } from '@/composables/useAccounts'
 import AccountCardMini from '@/components/molecules/AccountCardMini.vue'
 import ActionIconButton from '@/components/atoms/ActionIconButton.vue'
-import { ArrowDownToLine, ArrowUpFromLine, BadgeEuro } from '@lucide/vue'
+import { ArrowDownToLine, ArrowUpFromLine } from '@lucide/vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -39,8 +37,5 @@ function goToDeposit() {
 
 function goToWithdraw() {
   router.push({ name: 'Withdraw', params: { id: route.params.id } })
-}
-function goToTransfer() {
-  router.push({ name: 'Transfer', params: { fromAccountId: route.params.id } })
 }
 </script>

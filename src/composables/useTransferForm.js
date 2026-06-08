@@ -1,5 +1,5 @@
 import { reactive, ref } from 'vue'
-import { accountService } from '@/services/accountService'
+import { transactionService } from '@/services/transactionService'
 import { useQueryClient } from '@tanstack/vue-query'
 import { useAuthStore } from '@/stores/auth'
 
@@ -45,7 +45,7 @@ export function useTransferForm() {
     error.value = ''
 
     try {
-      await accountService.transfer({
+      await transactionService.transfer({
         fromIBAN: form.fromIban,
         toIBAN: form.toIban,
         amount: form.amount,
