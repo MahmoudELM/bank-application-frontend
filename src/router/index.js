@@ -12,6 +12,7 @@ import DepositPage from '@/components/pages/DepositPage.vue'
 import WithdrawPage from '@/components/pages/WithdrawPage.vue'
 import EmployeeTransferPage from '@/components/pages/EmployeeTransferPage.vue'
 import Users from '@/components/pages/UsersPage.vue'
+import AccountsPage from '@/components/pages/AccountsPage.vue'
 import NotFound from '@/components/pages/NotFoundPage.vue'
 
 import AtmLoginPage from '../components/pages/AtmLoginPage.vue'
@@ -76,11 +77,12 @@ const router = createRouter({
           component: Users,
           meta: { roles: ['ROLE_EMPLOYEE'] },
         },
-        // {
-        //   path: 'accounts',
-        //   name: 'Accounts',
-        //   component: Accounts,
-        // },
+        {
+          path: 'accounts',
+          name: 'Accounts',
+          component: AccountsPage,
+          meta: { roles: ['ROLE_EMPLOYEE'] },
+        },
         {
           path: 'transactions',
           name: 'Transactions',

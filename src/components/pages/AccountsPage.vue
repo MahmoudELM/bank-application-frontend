@@ -1,0 +1,149 @@
+<template>
+  <div class="p-6 max-w-6xl">
+    <div class="mb-6 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+      <div>
+        <p class="text-2xl text-gray-600">Customer Accounts</p>
+        <p class="text-sm text-gray-500">Browse all customer accounts in a paginated overview.</p>
+      </div>
+      <p v-if="!loading && !error" class="text-sm text-gray-500">
+        {{ totalElements }} total account{{ totalElements === 1 ? '' : 's' }}
+      </p>
+    </div>
+
+    <div v-if="loading" class="flex justify-center items-center py-12">
+      <LoadingSpinner class="w-8 h-8 text-orange-500" />
+      <span class="ml-3 text-gray-500">Loading customer accounts...</span>
+    </div>
+
+    <div v-else-if="error" class="bg-red-50 text-red-600 p-4 rounded-md border border-red-200">
+      {{ error }}
+    </div>
+
+    <div
+      v-else-if="accounts.length === 0"
+      class="bg-white rounded-xl shadow p-10 text-center text-gray-400"
+    >
+      No customer accounts found.
+    </div>
+
+    <div v-else class="bg-white rounded-xl shadow overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-100 text-gray-600 text-left">
+            <tr>
+              <th class="px-4 py-3">Account ID</th>
+              <th class="px-4 py-3">Type</th>
+              <th class="px-4 py-3">IBAN</th>
+              <th class="px-4 py-3">Balance</th>
+              <th class="px-4 py-3">Absolute Limit</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="account in accounts"
+              :key="account.id"
+              class="border-t border-gray-100 hover:bg-gray-50"
+            >
+              <td class="px-4 py-3 font-medium text-gray-700">#{{ account.id }}</td>
+              <td class="px-4 py-3">{{ formatAccountType(account.accountType) }}</td>
+              <td class="px-4 py-3 font-mono text-xs sm:text-sm">{{ formatIban(account.iban) }}</td>
+              <td class="px-4 py-3 font-medium">{{ formatMoney(account.balance) }}</td>
+              <td class="px-4 py-3">{{ formatMoney(account.absoluteLimit) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div v-if="totalPages > 1" class="flex justify-center items-center gap-4 mt-6">
+      <button
+        @click="goToPage(currentPage - 1)"
+        :disabled="currentPage === 0 || loading"
+        class="px-4 py-2 text-sm rounded border disabled:opacity-40 hover:bg-gray-100"
+      >
+        Previous
+      </button>
+      <span class="text-sm text-gray-600">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+      <button
+        @click="goToPage(currentPage + 1)"
+        :disabled="currentPage >= totalPages - 1 || loading"
+        class="px-4 py-2 text-sm rounded border disabled:opacity-40 hover:bg-gray-100"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { onMounted, ref } from 'vue'
+import LoadingSpinner from '@/components/atoms/LoadingSpinner.vue'
+import { accountService } from '@/services/accountService'
+
+const accounts = ref([])
+const loading = ref(true)
+const error = ref('')
+const currentPage = ref(0)
+const totalPages = ref(0)
+const totalElements = ref(0)
+const pageSize = 10
+
+async function fetchAccounts(page = currentPage.value) {
+  loading.value = true
+  error.value = ''
+
+  try {
+    const response = await accountService.getCustomerAccounts({
+      page,
+      size: pageSize,
+    })
+
+    accounts.value = response.content ?? []
+    currentPage.value = response.number ?? page
+    totalPages.value = response.totalPages ?? 0
+    totalElements.value = response.totalElements ?? 0
+  } catch (err) {
+    error.value = err.response?.data?.message || 'Failed to load customer accounts.'
+  } finally {
+    loading.value = false
+  }
+}
+
+function goToPage(page) {
+  if (page < 0 || page >= totalPages.value || page === currentPage.value) {
+    return
+  }
+
+  fetchAccounts(page)
+}
+
+function formatAccountType(accountType) {
+  if (!accountType) {
+    return '-'
+  }
+
+  return accountType.charAt(0) + accountType.slice(1).toLowerCase()
+}
+
+function formatIban(iban) {
+  if (!iban) {
+    return '-'
+  }
+
+  return iban
+    .replace(/\s+/g, '')
+    .replace(/(.{4})/g, '$1 ')
+    .trim()
+}
+
+function formatMoney(value) {
+  return Number(value ?? 0).toLocaleString('nl-NL', {
+    style: 'currency',
+    currency: 'EUR',
+  })
+}
+
+onMounted(() => {
+  fetchAccounts()
+})
+</script>
