@@ -222,8 +222,9 @@ async function confirmClose() {
     accountPendingClose.value = null
   } catch (err) {
     actionMessageType.value = 'error'
-    actionMessage.value = err.response?.data?.message || 'Failed to close the selected account.'
-  } finally {
+    actionMessage.value = err.response?.data?.message || `Failed to close account #${account.id}.`
+    accountPendingClose.value = null
+  }
     closingAccountId.value = null
   }
 }
