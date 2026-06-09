@@ -50,12 +50,36 @@
         :error="errors.fromIban"
       />
 
-      <FormField
-        v-if="mode === 'customer-transfer'"
-        id="recipient"
-        label="Recipient"
-        v-model="recipient"
-      />
+      <!-- search by name -->
+      <div v-if="mode === 'customer-transfer' || mode === 'employee-transfer'" class="mb-4">
+        <FormField
+          v-if="mode === 'customer-transfer' || mode === 'employee-transfer'"
+          id="recipient"
+          label="Search recipient by name (optional)"
+          placeholder="e.g. Mahmoud Hashish"
+          v-model="searchQuery"
+          @update:modelValue="onSearchInput"
+        />
+        <div v-if="searchLoading" class="text-sm text-gray-400 mt-1">Searching...</div>
+        <div v-if="searchError" class="text-sm text-red-500 mt-1">{{ searchError }}</div>
+        <ul v-if="searchResults.length > 0" class="border rounded mt-1 bg-white shadow text-sm">
+          <li
+            v-for="result in searchResults"
+            :key="result.iban"
+            @click="selectRecipient(result)"
+            class="px-3 py-2 hover:bg-orange-50 cursor-pointer flex justify-between"
+          >
+            <span>{{ result.firstName }} {{ result.lastName }}</span>
+            <span class="text-gray-400 text-xs">{{ result.iban }}</span>
+          </li>
+        </ul>
+        <div
+          v-if="searchQuery && !searchLoading && searchResults.length === 0 && searchDone"
+          class="text-sm text-gray-400 mt-1"
+        >
+          No results found.
+        </div>
+      </div>
 
       <FormField
         v-if="mode === 'customer-transfer' || mode === 'employee-transfer'"
@@ -87,12 +111,15 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useTransferForm } from '@/composables/useTransferForm'
+import { usersService } from '@/services/usersService'
 import LoadingSpinner from '../atoms/LoadingSpinner.vue'
 import FormField from '../molecules/FormField.vue'
 import BaseButton from '../atoms/BaseButton.vue'
 import AccountCardMini from '../molecules/AccountCardMini.vue'
 import AccountCardSelecter from '../molecules/AccountCardSelecter.vue'
+import { useAuthStore } from '@/stores/auth'
 
+const authStore = useAuthStore()
 const props = defineProps({
   user: {
     type: Object,
@@ -117,7 +144,40 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const recipient = ref('')
+
+// search state
+const searchQuery = ref('')
+const searchResults = ref([])
+const searchLoading = ref(false)
+const searchError = ref('')
+const searchDone = ref(false)
+let searchTimeout = null
+
+function onSearchInput() {
+  searchDone.value = false
+  searchResults.value = []
+  searchError.value = ''
+  clearTimeout(searchTimeout)
+  if (!searchQuery.value.trim()) return
+  searchTimeout = setTimeout(async () => {
+    searchLoading.value = true
+    try {
+      searchResults.value = await usersService.searchIban(searchQuery.value.trim())
+    } catch {
+      searchError.value = 'search failed'
+    } finally {
+      searchLoading.value = false
+      searchDone.value = true
+    }
+  }, 400)
+}
+
+function selectRecipient(result) {
+  form.toIban = result.iban
+  searchQuery.value = `${result.firstName} ${result.lastName}`
+  searchResults.value = []
+  searchDone.value = false
+}
 
 const selectedCheckingId = ref(
   props.fromAccount?.accountType === 'CHECKING'
@@ -138,22 +198,13 @@ const showPickerAsTo = computed(() => {
 })
 
 const displayFromAccount = computed(() => {
-  if (props.mode === 'deposit') {
-    return selectedCheckingAccount.value
-  }
-
-  if (props.mode === 'customer-transfer') {
-    return props.fromAccount || selectedCheckingAccount.value
-  }
-
+  if (props.mode === 'deposit') return selectedCheckingAccount.value
+  if (props.mode === 'customer-transfer') return props.fromAccount || selectedCheckingAccount.value
   return props.fromAccount
 })
 
 const displayToAccount = computed(() => {
-  if (props.mode === 'withdraw') {
-    return selectedCheckingAccount.value
-  }
-
+  if (props.mode === 'withdraw') return selectedCheckingAccount.value
   return props.toAccount
 })
 
@@ -183,9 +234,12 @@ watch(
 
 async function handleSubmit() {
   const success = await submit()
-
   if (success) {
-    router.push({ name: 'Overview' })
+    if (authStore.user?.role === 'ROLE_EMPLOYEE') {
+      router.push({ name: 'Users' })
+    } else {
+      router.push({ name: 'Overview' })
+    }
   }
 }
 </script>

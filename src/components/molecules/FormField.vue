@@ -6,6 +6,7 @@
       :id="id"
       :type="type"
       :modelValue="modelValue"
+      :placeholder="placeholder"
       @update:modelValue="emit('update:modelValue', $event)"
     />
 
@@ -39,6 +40,10 @@ const props = defineProps({
   error: {
     type: String,
     default: null,
+  },
+  placeholder: {
+    type: String,
+    default: '',
   },
 })
 

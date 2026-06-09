@@ -11,11 +11,6 @@ export const accountService = {
     return res.data
   },
 
-  async transfer(payload) {
-    const res = await apiClient.post('/accounts/transfer', payload)
-    return res.data
-  },
-
   async updateLimits(accountId, payload) {
     const res = await apiClient.put(`/accounts/${accountId}/`, payload)
     return res.data

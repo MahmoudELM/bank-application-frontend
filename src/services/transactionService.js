@@ -1,28 +1,36 @@
 import apiClient from '@/services/api'
 
 export const transactionService = {
+  async transfer(payload) {
+    const res = await apiClient.post('/transactions/transfer', payload)
+    return res.data
+  },
+
   async deposit(accountId, amount) {
     const res = await apiClient.post(`/transactions/${accountId}/deposit`, { amount })
     return res.data
   },
-  
+
   async withdraw(accountId, amount) {
     const res = await apiClient.post(`/transactions/${accountId}/withdraw`, { amount })
     return res.data
   },
 
   // Get current customer's own transactions with optional filters and pagination
-  getMyTransactions(params = {}) {
-    return apiClient.get('/transactions/my', { params }).then((res) => res.data);
+  async getMyTransactions(params = {}) {
+    const res = await apiClient.get('/transactions/my', { params })
+    return res.data
   },
 
   // Get all transactions (employee only) with optional filters and pagination
-  getAllTransactions(params = {}) {
-    return apiClient.get('/transactions', { params }).then((res) => res.data);
+  async getAllTransactions(params = {}) {
+    const res = await apiClient.get('/transactions', { params })
+    return res.data
   },
 
   // Get transactions for a specific user (employee only)
-  getTransactionsForUser(userId, params = {}) {
-    return apiClient.get(`/transactions/users/${userId}`, { params }).then((res) => res.data);
+  async getTransactionsForUser(userId, params = {}) {
+    const res = await apiClient.get(`/transactions/users/${userId}`, { params })
+    return res.data
   },
-};
+}
