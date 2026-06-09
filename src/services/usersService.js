@@ -1,6 +1,11 @@
 import apiClient from '../services/api.js'
 
 export const usersService = {
+  async getCustomersWithoutAccounts() {
+    const res = await apiClient.get('/users/customers-without-accounts')
+    return res.data
+  },
+
   async getAll(status) {
     const res = await apiClient.get(`/users?status=${status}`)
     return res.data
