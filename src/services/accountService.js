@@ -2,7 +2,7 @@ import apiClient from '@/services/api'
 
 export const accountService = {
   async getMyDetails() {
-    const res = await apiClient.get('/accounts/my-details')
+    const res = await apiClient.get('/accounts/me')
     return res.data
   },
 
