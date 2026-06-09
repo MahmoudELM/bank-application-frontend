@@ -55,8 +55,8 @@
         <FormField
           v-if="mode === 'customer-transfer' || mode === 'employee-transfer'"
           id="recipient"
-          label="Search recipient by name or IBAN (optional)"
-          placeholder="e.g. Mahmoud Hashish or NL28INHO..."
+          label="Search recipient by name (optional)"
+          placeholder="e.g. Mahmoud Hashish"
           v-model="searchQuery"
           @update:modelValue="onSearchInput"
         />
