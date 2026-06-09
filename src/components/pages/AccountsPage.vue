@@ -15,9 +15,11 @@
     <div
       v-if="actionMessage"
       class="mb-4 rounded-md border px-4 py-3 text-sm"
-      :class="actionMessageType === 'success'
-        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-        : 'border-red-200 bg-red-50 text-red-600'"
+      :class="
+        actionMessageType === 'success'
+          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+          : 'border-red-200 bg-red-50 text-red-600'
+      "
     >
       {{ actionMessage }}
     </div>
@@ -79,6 +81,13 @@
                 >
                   {{ closingAccountId === account.id ? 'Closing...' : 'Close account' }}
                 </button>
+                <BaseButton
+                  v-if="!isClosed(account.id)"
+                  @click="goToChangeLimits(account)"
+                  class="ml-2 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold"
+                >
+                  Change limits
+                </BaseButton>
               </td>
             </tr>
           </tbody>
@@ -111,8 +120,9 @@
       <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
         <p class="text-lg font-semibold text-slate-900">Close customer account?</p>
         <p class="mt-2 text-sm leading-6 text-slate-600">
-          This will close account #{{ accountPendingClose.id }}
-          ({{ formatIban(accountPendingClose.iban) }}) and prevent further transactions.
+          This will close account #{{ accountPendingClose.id }} ({{
+            formatIban(accountPendingClose.iban)
+          }}) and prevent further transactions.
         </p>
         <div class="mt-6 flex justify-end gap-3">
           <button
@@ -139,9 +149,12 @@
 
 <script setup>
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import LoadingSpinner from '@/components/atoms/LoadingSpinner.vue'
 import { accountService } from '@/services/accountService'
+import BaseButton from '../atoms/BaseButton.vue'
 
+const router = useRouter()
 const accounts = ref([])
 const loading = ref(true)
 const error = ref('')
@@ -227,8 +240,11 @@ async function confirmClose() {
     actionMessage.value = err.response?.data?.message || `Failed to close account #${account.id}.`
     accountPendingClose.value = null
   }
-    closingAccountId.value = null
-  }
+  closingAccountId.value = null
+}
+
+function goToChangeLimits(account) {
+  router.push({ name: 'ChangeAccountLimits', params: { accountId: account.id } })
 }
 
 function formatAccountType(accountType) {

@@ -12,7 +12,7 @@ export const usersService = {
   },
 
   async approveUser(id, payload) {
-    const res = await apiClient.post(`/users/${id}`, payload)
+    const res = await apiClient.patch(`/users/${id}`, payload)
     return res.data
   },
 

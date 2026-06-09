@@ -16,7 +16,7 @@ export const accountService = {
   },
 
   async updateLimits(accountId, payload) {
-    const res = await apiClient.put(`/accounts/${accountId}/`, payload)
+    const res = await apiClient.patch(`/accounts/${accountId}`, payload)
     return res.data
   },
 }

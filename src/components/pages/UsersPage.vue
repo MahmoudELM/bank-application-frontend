@@ -39,7 +39,11 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="user in users" :key="user.id" class="border-t border-gray-100 hover:bg-gray-50">
+            <tr
+              v-for="user in users"
+              :key="user.id"
+              class="border-t border-gray-100 hover:bg-gray-50"
+            >
               <td class="px-4 py-3 font-medium text-gray-700">
                 {{ formatName(user) }}
               </td>
@@ -48,12 +52,19 @@
               <td class="px-4 py-3">
                 <span
                   class="inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide"
-                  :class="user.approved
-                    ? 'bg-emerald-100 text-emerald-700'
-                    : 'bg-amber-100 text-amber-700'"
+                  :class="
+                    user.approved
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-amber-100 text-amber-700'
+                  "
                 >
                   {{ user.approved ? 'Approved' : 'Pending approval' }}
                 </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <BaseButton v-if="!user.approved" @click="goToApproveUser(user)" primary>
+                  Approve
+                </BaseButton>
               </td>
             </tr>
           </tbody>
@@ -65,8 +76,11 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { usersService } from '@/services/usersService'
+import BaseButton from '../atoms/BaseButton.vue'
 
+const router = useRouter()
 const users = ref([])
 const loading = ref(true)
 const error = ref('')
@@ -85,6 +99,10 @@ const fetchUsersWithoutAccounts = async () => {
   }
 }
 
+const goToApproveUser = (user) => {
+  router.push({ name: 'ApproveUserLimits', params: { userId: user.id } })
+}
+
 const formatName = (user) => {
   return [user.firstName, user.lastName].filter(Boolean).join(' ')
 }
@@ -94,7 +112,10 @@ const formatRole = (role) => {
     return '-'
   }
 
-  return role.replace('ROLE_', '').toLowerCase().replace(/^./, (char) => char.toUpperCase())
+  return role
+    .replace('ROLE_', '')
+    .toLowerCase()
+    .replace(/^./, (char) => char.toUpperCase())
 }
 
 onMounted(() => {
