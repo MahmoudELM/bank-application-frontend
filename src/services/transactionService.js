@@ -2,7 +2,7 @@ import apiClient from '@/services/api'
 
 export const transactionService = {
   async transfer(payload) {
-    const res = await apiClient.post('/transactions/transfer', payload)
+    const res = await apiClient.post('/transactions', payload)
     return res.data
   },
 
