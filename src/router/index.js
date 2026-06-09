@@ -19,6 +19,7 @@ import AtmLoginPage from '../components/pages/AtmLoginPage.vue'
 import AtmDashboardPage from '../components/pages/AtmDashboardPage.vue'
 
 import TransactionPage from '@/components/pages/TransactionPage.vue'
+import LimitsFormPage from '@/components/pages/LimitsFormPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -103,6 +104,18 @@ const router = createRouter({
           meta: { roles: ['ROLE_CUSTOMER'] },
         },
       ],
+    },
+    {
+      path: '/users/:userId/approve',
+      name: 'ApproveUserLimits',
+      component: LimitsFormPage,
+      meta: { requiresAuth: true, roles: ['ROLE_EMPLOYEE'] },
+    },
+    {
+      path: '/accounts/:accountId/limits',
+      name: 'ChangeAccountLimits',
+      component: LimitsFormPage,
+      meta: { requiresAuth: true, roles: ['ROLE_EMPLOYEE'] },
     },
     {
       path: '/transfer/:fromAccountId?',
