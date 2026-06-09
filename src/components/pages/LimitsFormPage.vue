@@ -2,7 +2,7 @@
   <p v-if="error" class="text-red-500 mt-2">
     {{ error }}
   </p>
-  <form class="max-w-xl mx-auto bg-white rounded-xl shadow p-6">
+  <form @submit.prevent="submitForm" class="max-w-xl mx-auto bg-white rounded-xl shadow p-6">
     <h2 class="text-2xl font-bold text-orange-500 mb-6">
       {{ isApproveMode ? 'Approve User' : 'Change Account Limits' }}
     </h2>
@@ -23,7 +23,6 @@
     />
 
     <BaseButton
-      @click.prevent="submitForm"
       :disabled="loading"
       class="bg-orange-500 hover:bg-orange-600 text-white font-bold mt-2"
     >
@@ -106,8 +105,6 @@ async function submitForm() {
       await accountService.updateLimits(route.params.accountId, payload)
       router.push({ name: 'Accounts' })
     }
-
-    // router.push({ name: 'Users' })
   } catch (err) {
     error.value = err.response?.data?.message || err.message || 'Something went wrong'
   } finally {

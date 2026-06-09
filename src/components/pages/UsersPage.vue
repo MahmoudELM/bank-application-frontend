@@ -36,6 +36,7 @@
               <th class="px-4 py-3">Email</th>
               <th class="px-4 py-3">Role</th>
               <th class="px-4 py-3">Approval</th>
+              <th class="px-4 py-3">Actions</th>
             </tr>
           </thead>
           <tbody>
