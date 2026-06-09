@@ -217,6 +217,8 @@ async function confirmClose() {
       closedAccountIds.value = [...closedAccountIds.value, account.id]
     }
 
+    await fetchAccounts(currentPage.value)
+
     actionMessageType.value = 'success'
     actionMessage.value = `Account #${account.id} was closed successfully.`
     accountPendingClose.value = null
