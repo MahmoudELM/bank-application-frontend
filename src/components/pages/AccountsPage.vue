@@ -229,7 +229,7 @@ async function confirmClose() {
   }
     closingAccountId.value = null
   }
-}
+
 
 function formatAccountType(accountType) {
   if (!accountType) {
