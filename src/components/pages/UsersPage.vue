@@ -38,6 +38,7 @@
               <th class="px-4 py-3">Email</th>
               <th class="px-4 py-3">Role</th>
               <th class="px-4 py-3">Approval</th>
+              <th class="px-4 py-3">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -50,12 +51,19 @@
               <td class="px-4 py-3">
                 <span
                   class="inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide"
-                  :class="user.approved
-                    ? 'bg-emerald-100 text-emerald-700'
-                    : 'bg-amber-100 text-amber-700'"
+                  :class="
+                    user.approved
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-amber-100 text-amber-700'
+                  "
                 >
                   {{ user.approved ? 'Approved' : 'Pending approval' }}
                 </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <BaseButton v-if="!user.approved" @click="goToApproveUser(user)" primary>
+                  Approve
+                </BaseButton>
               </td>
             </tr>
           </tbody>
@@ -68,8 +76,11 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import UsersTabs from '@/components/molecules/UsersTabs.vue'
+import { useRouter } from 'vue-router'
 import { usersService } from '@/services/usersService'
+import BaseButton from '../atoms/BaseButton.vue'
 
+const router = useRouter()
 const users = ref([])
 const loading = ref(true)
 const error = ref('')
@@ -109,6 +120,10 @@ const handleTabChange = async (tab) => {
   activeTab.value = tab
 }
 
+const goToApproveUser = (user) => {
+  router.push({ name: 'ApproveUserLimits', params: { userId: user.id } })
+}
+
 const formatName = (user) => {
   return [user.firstName, user.lastName].filter(Boolean).join(' ')
 }
@@ -118,7 +133,10 @@ const formatRole = (role) => {
     return '-'
   }
 
-  return role.replace('ROLE_', '').toLowerCase().replace(/^./, (char) => char.toUpperCase())
+  return role
+    .replace('ROLE_', '')
+    .toLowerCase()
+    .replace(/^./, (char) => char.toUpperCase())
 }
 
 onMounted(() => {
