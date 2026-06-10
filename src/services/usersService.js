@@ -6,8 +6,8 @@ export const usersService = {
     return res.data
   },
 
-  async getAll(status) {
-    const res = await apiClient.get(`/users?status=${status}`)
+  async getAll() {
+    const res = await apiClient.get('/users')
     return res.data
   },
 
