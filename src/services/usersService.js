@@ -7,7 +7,9 @@ export const usersService = {
   },
 
   async getAll(status) {
-    const res = await apiClient.get(`/users?status=${status}`)
+    const res = await apiClient.get('/users', {
+      params: status ? { status } : {},
+    })
     return res.data
   },
 
