@@ -8,7 +8,7 @@
         </p>
       </div>
       <p v-if="!loading && !error" class="text-sm text-gray-500">
-        {{ users.length }} {{ activeTab === 'approved' ? 'approved' : 'pending' }} customer{{ users.length === 1 ? '' : 's' }}
+        {{ filteredUsers.length }} {{ activeTab === 'approved' ? 'approved' : 'pending' }} customer{{ filteredUsers.length === 1 ? '' : 's' }}
       </p>
     </div>
 
@@ -23,7 +23,7 @@
     </div>
 
     <div
-      v-else-if="users.length === 0"
+      v-else-if="filteredUsers.length === 0"
       class="rounded-xl bg-white p-10 text-center text-gray-400 shadow"
     >
       {{ emptyStateMessage }}
@@ -41,7 +41,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="user in users" :key="user.id" class="border-t border-gray-100 hover:bg-gray-50">
+            <tr v-for="user in filteredUsers" :key="user.id" class="border-t border-gray-100 hover:bg-gray-50">
               <td class="px-4 py-3 font-medium text-gray-700">
                 {{ formatName(user) }}
               </td>
@@ -75,6 +75,12 @@ const loading = ref(true)
 const error = ref('')
 const activeTab = ref('not-approved')
 
+const filteredUsers = computed(() =>
+  users.value.filter((user) =>
+    activeTab.value === 'approved' ? user.approved : !user.approved,
+  ),
+)
+
 const emptyStateMessage = computed(() =>
   activeTab.value === 'approved'
     ? 'No approved customers found.'
@@ -86,7 +92,7 @@ const fetchUsers = async () => {
   error.value = ''
 
   try {
-    const response = await usersService.getAll(activeTab.value)
+    const response = await usersService.getAll()
     users.value = response
   } catch (err) {
     error.value = err.response?.data?.message || 'Failed to load customers.'
@@ -101,7 +107,6 @@ const handleTabChange = async (tab) => {
   }
 
   activeTab.value = tab
-  await fetchUsers()
 }
 
 const formatName = (user) => {
